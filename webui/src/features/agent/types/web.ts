@@ -16,7 +16,7 @@ export interface LinkPreview {
 /**
  * Web search engine options.
  */
-export const WebSearchEngines = ["openai", "perplexity", "tavily", "linkup", "exa"] as const
+export const WebSearchEngines = ["openai", "perplexity", "tavily", "linkup", "exa", "aimlapi"] as const
 export type WebSearchEngine = typeof WebSearchEngines[number]
 
 
@@ -25,7 +25,8 @@ export const WebSearchEngineName: Record<WebSearchEngine, string> = {
   perplexity: "Perplexity",
   tavily: "Tavily",
   linkup: "Linkup",
-  exa: "Exa"
+  exa: "Exa",
+  aimlapi: "AI/ML API",
 }
 
 
@@ -34,7 +35,8 @@ export const WebSearchEngineDescription: Record<WebSearchEngine, string> = {
   perplexity: "Perplexity's web search pipeline",
   tavily: "Tavily's search engine + LLM synthesis",
   linkup: "Linkup's search engine + LLM synthesis",
-  exa: "Exa's search engine + LLM synthesis"
+  exa: "Exa's search engine + LLM synthesis",
+  aimlapi: "AI/ML API Toolbox web search",
 }
 
 
@@ -44,4 +46,5 @@ export const WebSearchEngineIcons: Record<WebSearchEngine, AppIconComponent | nu
   tavily: TavilyBrandIcon,
   linkup: null,
   exa: ExaBrandIcon,
+  aimlapi: null,
 } 

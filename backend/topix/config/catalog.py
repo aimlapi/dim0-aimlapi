@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 
 MODELS_FILEPATH = Path(__file__).parent.parent / "models.yml"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+AIMLAPI_BASE_URL = "https://api.aimlapi.com/v1"
 NO_LLM_ERROR = (
     "No LLM API available. Set a provider key (e.g. OPENAI_API_KEY or OPENROUTER_API_KEY)."
 )
@@ -297,10 +298,21 @@ def require_model_code(tier: str | None = None) -> str:
     return code
 
 
+def litellm_model_kwargs(call: str) -> dict:
+    """Explicit LiteLLM base URL + key for call codes that need them.
+
+    LiteLLM's `aiml/` provider reads `AIML_API_KEY` / `AIML_API_BASE`; pin the
+    host and pass our `AIMLAPI_API_KEY` so the key only goes to api.aimlapi.com.
+    """
+    if call.split("/", 1)[0] == "aiml":
+        return {"base_url": AIMLAPI_BASE_URL, "api_key": os.getenv("AIMLAPI_API_KEY")}
+    return {}
+
+
 def openai_compatible_client(resolved: Resolved):
     """Build an OpenAI-compatible AsyncOpenAI client for a resolved route.
 
-    Supports the OpenAI and OpenRouter providers (both speak the OpenAI API);
+    Supports the OpenAI, OpenRouter and AI/ML API providers (all speak the OpenAI API);
     returns None for providers that are not OpenAI-API-compatible.
     """
     from openai import AsyncOpenAI
@@ -309,4 +321,6 @@ def openai_compatible_client(resolved: Resolved):
         return AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
     if resolved.provider == "openrouter":
         return AsyncOpenAI(api_key=os.getenv("OPENROUTER_API_KEY"), base_url=OPENROUTER_BASE_URL)
+    if resolved.provider == "aimlapi":
+        return AsyncOpenAI(api_key=os.getenv("AIMLAPI_API_KEY"), base_url=AIMLAPI_BASE_URL)
     return None

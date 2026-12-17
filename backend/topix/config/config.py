@@ -180,6 +180,12 @@ class OpenRouterConfig(BaseAPIConfig):
     env_var: str = "OPENROUTER_API_KEY"
 
 
+class AimlapiConfig(BaseAPIConfig):
+    """Configuration for AI/ML API (LLM routes + web search)."""
+
+    env_var: str = "AIMLAPI_API_KEY"
+
+
 class SerperConfig(BaseAPIConfig):
     """Configuration for Serper API."""
 
@@ -217,6 +223,7 @@ class APIsConfig(BaseModel):
     anthropic: AnthropicConfig = Field(default_factory=AnthropicConfig)
     openrouter: OpenRouterConfig = Field(default_factory=OpenRouterConfig)
     exa: ExaConfig = Field(default_factory=ExaConfig)
+    aimlapi: AimlapiConfig = Field(default_factory=AimlapiConfig)
     serper: SerperConfig = Field(default_factory=SerperConfig)
     unsplash: UnsplashConfig = Field(default_factory=UnsplashConfig)
 

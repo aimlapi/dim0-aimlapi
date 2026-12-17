@@ -79,6 +79,8 @@ Set these three in `.env` before `make run`:
 | `OPENROUTER_API_KEY` | access to the other models (Claude, Gemini, Mistral, …) |
 | `LINKUP_API_KEY` | web search & page fetch |
 
+Alternatively, a single `AIMLAPI_API_KEY` ([AI/ML API](https://aimlapi.com)) covers most catalog models, embeddings and web search; it is only used for models no other key reaches.
+
 Open **http://localhost:3000** → create a board → type a prompt. Done.
 
 Stop it with `make down-run` (add `make kill-run` to wipe volumes).

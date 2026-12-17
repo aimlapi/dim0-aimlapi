@@ -352,6 +352,71 @@ async def search_exa(
     return WebSearchOutput(search_results=search_results, answer=json_response.get("context", ""))
 
 
+AIMLAPI_TOOLS_RUN_URL = "https://tools.aimlapi.com/v1/tools/run"
+
+
+@async_retry(retries=3, delay_ms=1000, exceptions=(httpx.HTTPError,))
+async def search_aimlapi(
+    query: str,
+    max_results: int = 10,
+    search_context_size: WebSearchContextSize = WebSearchContextSize.MEDIUM,
+    recency: Recurrence | None = None,
+    *,
+    api_key: Optional[str] = None,
+    client: Optional[httpx.AsyncClient] = None,
+    timeout: Optional[httpx.Timeout] = None,
+) -> WebSearchOutput:
+    """Search for a query with the AI/ML API Toolbox `web_search` tool (async).
+
+    Args:
+        query: The query to search for.
+        max_results: Maximum number of results to return (capped at the tool's limit of 20).
+        search_context_size: Unused; the tool has a single depth.
+        recency: Unused; the tool has no date filter.
+        api_key: Optional BYOK provider key; falls back to AIMLAPI_API_KEY.
+        client: Optional shared httpx.AsyncClient to reuse.
+        timeout: Optional httpx timeout (per-request).
+
+    Returns:
+        WebSearchOutput
+
+    """
+    api_key = api_key or _get_env_or_raise("AIMLAPI_API_KEY")
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+    data = {
+        "tool": "web_search",
+        "input": {"query": query, "max_results": max(1, min(max_results, 20))},
+    }
+
+    # Never follow redirects: the bearer key must only reach tools.aimlapi.com.
+    async with semaphore:
+        if client is None:
+            async with httpx.AsyncClient(follow_redirects=False) as ac:
+                resp = await ac.post(AIMLAPI_TOOLS_RUN_URL, headers=headers, json=data, timeout=timeout, follow_redirects=False)
+        else:
+            resp = await client.post(AIMLAPI_TOOLS_RUN_URL, headers=headers, json=data, timeout=timeout, follow_redirects=False)
+
+    resp.raise_for_status()
+    json_response = resp.json()
+    if json_response.get("is_error"):
+        raise RuntimeError(f"AI/ML API web_search failed: {json_response.get('status')}")
+
+    results = (json_response.get("output") or {}).get("results") or []
+    search_results = [
+        SearchResult(
+            url=result["url"],
+            title=result.get("title") or "",
+            content=result.get("snippet") or result.get("content") or "",
+        )
+        for result in results[:max_results]
+        if result.get("url")
+    ]
+    return WebSearchOutput(search_results=search_results)
+
+
 @async_retry(retries=3, delay_ms=1000, exceptions=(httpx.HTTPError,))
 async def fetch_content(
     web_url: str,

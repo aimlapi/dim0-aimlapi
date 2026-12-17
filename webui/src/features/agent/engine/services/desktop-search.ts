@@ -7,7 +7,7 @@
  * Request/response shapes mirror the backend `websearch/tools.py`. An engine not
  * in `DESKTOP_SEARCH` falls back to the (online) `/ai/search` path.
  */
-import { providerPostJson, type FetchFn } from "./desktop-http"
+import { providerPostJson, tauriFetch, type FetchFn } from "./desktop-http"
 import type { SearchResult } from "./clients"
 
 
@@ -77,12 +77,33 @@ export const desktopExaSearch =
   }
 
 
+/** Direct AI/ML API Toolbox search (BYOK): the curated `web_search` tool on tools.aimlapi.com. */
+export const desktopAimlapiSearch =
+  (apiKey: string, fetchImpl?: FetchFn): SearchPost =>
+  async (body) => {
+    // Refuse redirects so the bearer key can only ever reach tools.aimlapi.com.
+    const noRedirect: FetchFn = (input, init) => (fetchImpl ?? tauriFetch)(input, { ...init, redirect: "error" })
+    const res = await providerPostJson<{
+      output?: { results?: Array<{ url: string; title?: string; snippet?: string }> }
+    }>(
+      "https://tools.aimlapi.com/v1/tools/run",
+      { tool: "web_search", input: { query: body.query, max_results: 10 } },
+      { Authorization: `Bearer ${apiKey}` },
+      noRedirect,
+    )
+    return asResults(
+      (res.output?.results ?? []).map((r) => ({ url: r.url, title: r.title ?? "", content: r.snippet ?? "" })),
+    )
+  }
+
+
 /** Ported desktop-direct BYOK search providers, keyed by engine id (byok-store `SearchEngine`). */
 const DESKTOP_SEARCH: Record<string, (apiKey: string) => SearchPost> = {
   linkup: (apiKey) => desktopLinkupSearch(apiKey),
   tavily: (apiKey) => desktopTavilySearch(apiKey),
   perplexity: (apiKey) => desktopPerplexitySearch(apiKey),
   exa: (apiKey) => desktopExaSearch(apiKey),
+  aimlapi: (apiKey) => desktopAimlapiSearch(apiKey),
 }
 
 

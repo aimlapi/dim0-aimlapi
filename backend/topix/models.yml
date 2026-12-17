@@ -23,6 +23,10 @@ providers:
   gemini:     { key: GEMINI_API_KEY,     prefix: gemini }
   mistral:    { key: MISTRAL_API_KEY,    prefix: mistral }
   deepseek:   { key: DEEPSEEK_API_KEY,   prefix: deepseek }
+  # AI/ML API (OpenAI-compatible, api.aimlapi.com). Its routes come last on each
+  # model, so it only serves a model when no earlier provider key is set. The
+  # same key also powers the `aimlapi` web search (tools.aimlapi.com).
+  aimlapi:    { key: AIMLAPI_API_KEY,    prefix: aiml }
 
   # Search / fetch providers. No `prefix` (never used as an LLM route); listed
   # here so the single resolver can also gate search/navigate availability.
@@ -47,6 +51,7 @@ llm:
     routes:
       - { via: openai,     model: gpt-5.5 }
       - { via: openrouter, model: openai/gpt-5.5 }
+      - { via: aimlapi,    model: openai/gpt-5-5 }
   - id: gpt-5.5-pro
     label: GPT-5.5 Pro
     family: openai
@@ -55,6 +60,7 @@ llm:
     routes:
       - { via: openai,     model: gpt-5.5-pro }
       - { via: openrouter, model: openai/gpt-5.5-pro }
+      - { via: aimlapi,    model: openai/gpt-5.5-pro }
   - id: gpt-5.4
     label: GPT-5.4
     family: openai
@@ -63,6 +69,7 @@ llm:
     routes:
       - { via: openai,     model: gpt-5.4 }
       - { via: openrouter, model: openai/gpt-5.4 }
+      - { via: aimlapi,    model: openai/gpt-5-4 }
 
   # --- Auto-routing base + classifier ---
   # `deepseek-v4.1-flash` is the first *lite* entry, so it's the normal/base auto
@@ -78,6 +85,7 @@ llm:
     vision: true
     routes:
       - { via: openrouter, model: deepseek/deepseek-v4.1-flash:nitro }
+      - { via: aimlapi,    model: deepseek/deepseek-v4.1-flash }
   # gpt-oss is OpenAI-branded but OPEN-WEIGHT and multi-provider on OpenRouter, so
   # (unlike proprietary openai/* models) it keeps :nitro to route to the fastest
   # provider — important for the latency-sensitive classifier. It is text-only and
@@ -89,6 +97,7 @@ llm:
     internal: true
     routes:
       - { via: openrouter, model: openai/gpt-oss-120b:nitro }
+      - { via: aimlapi,    model: openai/gpt-oss-120b }
 
   # mini/nano inherit the GPT line's multimodality (the whole GPT-4o/4.1/5 family,
   # minis included, accepts image input).
@@ -100,6 +109,7 @@ llm:
     routes:
       - { via: openai,     model: gpt-5.4-mini }
       - { via: openrouter, model: openai/gpt-5.4-mini }
+      - { via: aimlapi,    model: openai/gpt-5.4-mini }
   - id: gpt-5.4-nano
     label: GPT-5.4 Nano
     family: openai
@@ -108,6 +118,7 @@ llm:
     routes:
       - { via: openai,     model: gpt-5.4-nano }
       - { via: openrouter, model: openai/gpt-5.4-nano }
+      - { via: aimlapi,    model: openai/gpt-5.4-nano }
 
   # --- Anthropic (native preferred, OpenRouter fallback without :nitro) ---
   - id: claude-opus-4.8
@@ -118,6 +129,7 @@ llm:
     routes:
       - { via: anthropic,  model: claude-opus-4-8 }
       - { via: openrouter, model: anthropic/claude-opus-4.8 }
+      - { via: aimlapi,    model: anthropic/claude-opus-4.8 }
   - id: claude-sonnet-4.6
     label: Claude Sonnet 4.6
     family: anthropic
@@ -126,6 +138,7 @@ llm:
     routes:
       - { via: anthropic,  model: claude-sonnet-4-6 }
       - { via: openrouter, model: anthropic/claude-sonnet-4.6 }
+      - { via: aimlapi,    model: anthropic/claude-sonnet-4.6 }
   - id: claude-haiku-4.5
     label: Claude Haiku 4.5
     family: anthropic
@@ -134,6 +147,7 @@ llm:
     routes:
       - { via: anthropic,  model: claude-haiku-4-5 }
       - { via: openrouter, model: anthropic/claude-haiku-4.5 }
+      - { via: aimlapi,    model: anthropic/claude-haiku-4.5 }
 
   # --- z-ai GLM (OpenRouter only) ---
   - id: glm-5.3-flashx
@@ -143,6 +157,7 @@ llm:
     vision: true
     routes:
       - { via: openrouter, model: z-ai/glm-5.3-flashx:nitro }
+      - { via: aimlapi,    model: z-ai/glm-5.3-flashx }
   - id: glm-5.3-flash
     label: GLM 5.3 Flash
     family: z-ai
@@ -150,6 +165,7 @@ llm:
     vision: true
     routes:
       - { via: openrouter, model: z-ai/glm-5.3-flash:nitro }
+      - { via: aimlapi,    model: z-ai/glm-5.3-flash }
 
   # --- Google Gemma (OpenRouter only) ---
   - id: gemma-4-31b
@@ -185,6 +201,7 @@ llm:
     routes:
       - { via: mistral,    model: mistral-medium-latest }
       - { via: openrouter, model: mistralai/mistral-medium-3-5:nitro }
+      - { via: aimlapi,    model: mistralai/mistral-medium-3-5 }
 
   # --- Moonshot Kimi (OpenRouter only) ---
   - id: kimi-k3
@@ -194,6 +211,7 @@ llm:
     vision: true
     routes:
       - { via: openrouter, model: moonshotai/kimi-k3:nitro }
+      - { via: aimlapi,    model: moonshot/kimi-k3 }
 
 embedding:
   # Routes under one id MUST share `dim` (vectors are not cross-compatible).
@@ -205,3 +223,4 @@ embedding:
     routes:
       - { via: openai,     model: text-embedding-3-small }
       - { via: openrouter, model: openai/text-embedding-3-small }
+      - { via: aimlapi,    model: openai/text-embedding-3-small }

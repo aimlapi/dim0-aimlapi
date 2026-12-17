@@ -31,6 +31,16 @@ describe("byok-store — per-provider model keys", () => {
     expect(st.asConfig()).toEqual({ provider: "openai", apiKey: "sk-oa", model: "gpt-5.4" })
   })
 
+  it("AI/ML API keeps its own key and falls back to an AI/ML API model id", () => {
+    const s = useByokStore.getState()
+    s.setLlm({ provider: "openrouter", apiKey: "sk-or", model: "" })
+    s.setLlm({ provider: "aimlapi", apiKey: "aiml-key", model: "" })
+
+    const st = useByokStore.getState()
+    expect(st.llm.openrouter?.apiKey).toBe("sk-or")
+    expect(st.asConfig()).toEqual({ provider: "aimlapi", apiKey: "aiml-key", model: "openai/gpt-5-4" })
+  })
+
   it("switching the active provider surfaces that provider's saved key", () => {
     const s = useByokStore.getState()
     s.setLlm({ provider: "openrouter", apiKey: "sk-or", model: "" })

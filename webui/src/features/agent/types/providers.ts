@@ -1,6 +1,7 @@
 export const PROVIDERS = [
   "openai",
   "openrouter",
+  "aimlapi",
   "gemini",
   "deepseek",
   "mistralai",

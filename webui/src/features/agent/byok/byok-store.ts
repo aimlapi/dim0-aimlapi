@@ -7,7 +7,7 @@ const STORAGE_KEY = "dim0.byok"
 
 
 /** Web-search providers, including the explicitly selected keyless Parallel option. */
-export type SearchEngine = "perplexity" | "tavily" | "linkup" | "exa" | "parallel"
+export type SearchEngine = "perplexity" | "tavily" | "linkup" | "exa" | "aimlapi" | "parallel"
 
 
 const DEFAULT_SEARCH_ENGINE: SearchEngine = "perplexity"
@@ -58,8 +58,12 @@ const load = (): Stored | null => {
 
 
 /** Fallback model id per provider when the user leaves the field blank. */
-const defaultModel = (provider: ByokProvider): string =>
-  provider === "openai" ? "gpt-5.4" : "openai/gpt-5.4"
+const DEFAULT_MODELS: Record<ByokProvider, string> = {
+  openai: "gpt-5.4",
+  openrouter: "openai/gpt-5.4",
+  aimlapi: "openai/gpt-5-4",
+}
+const defaultModel = (provider: ByokProvider): string => DEFAULT_MODELS[provider]
 
 
 type ByokState = {

@@ -65,7 +65,7 @@ class BaseAgent(Agent[Context]):
             self.model = catalog.normalize_code(self.model) or catalog.require_model_code()
             model_type = self.model.split("/")[0]
             if model_type != "openai":
-                self.model = LitellmModel(self.model)
+                self.model = LitellmModel(self.model, **catalog.litellm_model_kwargs(self.model))
 
         # if the model does not support temperature, set it to None
         self.model_settings = self._adjust_model_settings(

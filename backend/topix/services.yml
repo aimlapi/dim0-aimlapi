@@ -14,6 +14,8 @@ services:
       provider: tavily
     - name: exa
       provider: exa
+    - name: aimlapi
+      provider: aimlapi
 
   navigate:
     - name: tavily

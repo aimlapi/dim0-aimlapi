@@ -1,7 +1,7 @@
 /**
  * BYOK LLM client (A4) — a thin OpenAI-compatible adapter implementing
- * `LlmClient`. One client covers both BYOK providers via a swappable baseURL:
- * OpenAI direct, or OpenRouter (which reaches Claude/Gemini/etc.). The key is
+ * `LlmClient`. One client covers every BYOK provider via a swappable baseURL:
+ * OpenAI direct, or OpenRouter / AI/ML API (which reach Claude/Gemini/etc.). The key is
  * the user's; it goes straight to the provider, never to our servers.
  *
  * Non-streaming per turn (matches the `LlmClient` contract). The mapping helpers
@@ -24,7 +24,7 @@ import { assembleStreamedTurn } from "./stream-assemble"
 import { agentLog } from "./debug"
 
 
-export type ByokProvider = "openai" | "openrouter"
+export type ByokProvider = "openai" | "openrouter" | "aimlapi"
 
 
 export type ByokConfig = {
@@ -51,7 +51,17 @@ export type ChatCompleter = {
 const BASE_URLS: Record<ByokProvider, string> = {
   openai: "https://api.openai.com/v1",
   openrouter: "https://openrouter.ai/api/v1",
+  aimlapi: "https://api.aimlapi.com/v1",
 }
+
+
+/** Providers whose key must only ever reach their own host (no baseURL override). */
+const PINNED_BASE_URL: ReadonlySet<ByokProvider> = new Set(["aimlapi"])
+
+
+/** The base URL a provider's key is sent to. */
+export const byokBaseURL = (config: Pick<ByokConfig, "provider" | "baseURL">): string =>
+  PINNED_BASE_URL.has(config.provider) ? BASE_URLS[config.provider] : config.baseURL ?? BASE_URLS[config.provider]
 
 
 /** Our messages → OpenAI chat message params. */
@@ -110,7 +120,7 @@ export const fromOpenAiMessage = (message?: ChatCompletionMessage): LlmTurn => {
 export const makeCompleter = (config: ByokConfig): ChatCompleter => {
   const client = new OpenAI({
     apiKey: config.apiKey,
-    baseURL: config.baseURL ?? BASE_URLS[config.provider],
+    baseURL: byokBaseURL(config),
     dangerouslyAllowBrowser: true,
     ...(config.fetch ? { fetch: config.fetch } : {}),
   })

@@ -7,6 +7,7 @@ import { useByokStore } from "./byok-store"
 const PROVIDERS: { id: ByokProvider; label: string }[] = [
   { id: "openrouter", label: "OpenRouter" },
   { id: "openai", label: "OpenAI" },
+  { id: "aimlapi", label: "AI/ML API" },
 ]
 
 

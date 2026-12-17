@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { desktopExaSearch, desktopLinkupSearch, desktopSearchPost } from "./desktop-search"
+import { desktopAimlapiSearch, desktopExaSearch, desktopLinkupSearch, desktopSearchPost } from "./desktop-search"
 
 
 describe("desktopLinkupSearch", () => {
@@ -67,5 +67,43 @@ describe("desktopSearchPost", () => {
     }
     expect(desktopSearchPost("bing", "k")).toBeNull()
     expect(desktopSearchPost(undefined, "k")).toBeNull()
+  })
+})
+
+
+describe("desktopAimlapiSearch", () => {
+  it("runs the Toolbox web_search tool on tools.aimlapi.com with the BYOK key", async () => {
+    const calls: { url: string; init?: RequestInit }[] = []
+    const fakeFetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: url as string, init })
+      return new Response(
+        JSON.stringify({
+          status: "completed",
+          output: { results: [{ url: "https://a.com", title: "A", snippet: "alpha" }, { url: "https://b.com" }] },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      )
+    }) as typeof fetch
+
+    const res = await desktopAimlapiSearch("aiml-key", fakeFetch)({ query: "hello" })
+
+    expect(res.results).toEqual([
+      { url: "https://a.com", title: "A", content: "alpha" },
+      { url: "https://b.com", title: "", content: "" },
+    ])
+    expect(new URL(calls[0].url).host).toBe("tools.aimlapi.com")
+    expect(calls[0].url).toBe("https://tools.aimlapi.com/v1/tools/run")
+    expect(new Headers(calls[0].init?.headers).get("Authorization")).toBe("Bearer aiml-key")
+    // A redirect elsewhere must fail rather than replay the key on another host.
+    expect(calls[0].init?.redirect).toBe("error")
+    expect(JSON.parse(calls[0].init?.body as string)).toEqual({
+      tool: "web_search",
+      input: { query: "hello", max_results: 10 },
+    })
+  })
+
+
+  it("is registered as a desktop-direct engine", () => {
+    expect(desktopSearchPost("aimlapi", "k")).not.toBeNull()
   })
 })

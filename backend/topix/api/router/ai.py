@@ -31,6 +31,7 @@ from topix.agents.assistant.code import execute_code
 from topix.agents.websearch.parallel import UpstreamSearchError, search_parallel
 from topix.agents.websearch.tools import (
     fetch_content,
+    search_aimlapi,
     search_exa,
     search_linkup,
     search_perplexity,
@@ -390,6 +391,7 @@ _SEARCH_FNS = {
     "tavily": search_tavily,
     "linkup": search_linkup,
     "exa": search_exa,
+    "aimlapi": search_aimlapi,
     "parallel": search_parallel,
 }
 

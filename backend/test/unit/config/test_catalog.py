@@ -19,6 +19,7 @@ PROVIDER_KEYS = [
     "TAVILY_API_KEY",
     "PERPLEXITY_API_KEY",
     "EXA_API_KEY",
+    "AIMLAPI_API_KEY",
 ]
 
 

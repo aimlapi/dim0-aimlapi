@@ -38,6 +38,7 @@ const SEARCH_ENGINES: { id: SearchEngine; label: string; placeholder: string }[]
   { id: "tavily", label: "Tavily", placeholder: "tvly-…" },
   { id: "linkup", label: "Linkup", placeholder: "lk-…" },
   { id: "exa", label: "Exa", placeholder: "exa-…" },
+  { id: "aimlapi", label: "AI/ML API", placeholder: "AI/ML API key" },
   { id: "parallel", label: "Parallel (keyless)", placeholder: "" },
 ]
 

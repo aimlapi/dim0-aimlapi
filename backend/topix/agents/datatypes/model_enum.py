@@ -62,6 +62,9 @@ _CURRENT_OPENAI_MODELS = frozenset({
     "gpt-5.4",
     "gpt-5.4-mini",
     "gpt-5.4-nano",
+    # AI/ML API spells these two ids with a dash ("openai/gpt-5-5").
+    "gpt-5-5",
+    "gpt-5-4",
 })
 
 # Additional reasoning-capable models served through other providers.
