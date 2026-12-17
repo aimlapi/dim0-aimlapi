@@ -101,6 +101,10 @@ type ByokState = {
 
 
 const initial = load()
+
+/** Provider preselected on a device with no saved BYOK config. A saved config
+ *  (including the legacy shape without `provider`) keeps its own provider. */
+const FRESH_PROVIDER: ByokProvider = "aimlapi"
 const configuredFor = (provider: ByokProvider, llm: Partial<Record<ByokProvider, LlmCred>>): boolean =>
   Boolean(llm[provider]?.apiKey)
 
@@ -115,9 +119,9 @@ const configuredFor = (provider: ByokProvider, llm: Partial<Record<ByokProvider,
  * our servers.
  */
 export const useByokStore = create<ByokState>((set, get) => ({
-  provider: initial?.provider ?? "openrouter",
+  provider: initial?.provider ?? FRESH_PROVIDER,
   llm: initial?.llm ?? {},
-  configured: configuredFor(initial?.provider ?? "openrouter", initial?.llm ?? {}),
+  configured: configuredFor(initial?.provider ?? FRESH_PROVIDER, initial?.llm ?? {}),
   searchEngine: initial?.searchEngine ?? DEFAULT_SEARCH_ENGINE,
   search: initial?.search ?? {},
   codeKey: initial?.codeKey ?? "",
